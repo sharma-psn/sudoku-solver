@@ -50,6 +50,8 @@ class OCRService:
 
         elapsed = time.perf_counter() - start
 
+        print(f"OCR processed {len(cells)} cells in {elapsed:.2f}s", flush=True)
+
         # --------------------------------------------------
         # Build grid
         # --------------------------------------------------
