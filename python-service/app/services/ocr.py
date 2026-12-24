@@ -236,10 +236,13 @@ class OCRService:
         config: str | None = None,
     ) -> int:
 
+        started = time.perf_counter()
         text = pytesseract.image_to_string(
             image,
             config=config or self.TESSERACT_CONFIG,
         )
+
+        print(f"Tesseract call took {time.perf_counter() - started:.2f}s", flush=True)
 
         text = text.strip()
 
