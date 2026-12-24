@@ -1,5 +1,6 @@
 import cv2
 import numpy as np
+from app.utils.constants import DEFAULT_BOARD_SIZE
 
 
 class PerspectiveTransformer:
@@ -32,7 +33,7 @@ class PerspectiveTransformer:
         height_right = np.linalg.norm(br - tr)
         max_height = int(max(height_left, height_right))
 
-        size = max(max_width, max_height)
+        size = min(max(max_width, max_height), DEFAULT_BOARD_SIZE)
 
         destination = np.array(
             [

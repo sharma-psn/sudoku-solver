@@ -5,7 +5,10 @@ import { PythonService } from './python-ocr/python.service';
 @Controller()
 export class AppController {
   [x: string]: any;
-  constructor(private readonly appService: AppService, private readonly pythonService: PythonService) {}
+  constructor(
+    private readonly appService: AppService,
+    private readonly pythonService: PythonService,
+  ) {}
 
   @Get()
   sudokuApp(): string {
@@ -14,8 +17,13 @@ export class AppController {
 
   @Get('health')
   async health() {
-    const pythonHealth = await this.pythonService.checkHealth();
-    if (pythonHealth.status !== 'ok') {
+    const pythonHealth: unknown = await this.pythonService.checkHealth();
+    if (
+      typeof pythonHealth !== 'object' ||
+      pythonHealth === null ||
+      !('status' in pythonHealth) ||
+      pythonHealth.status !== 'ok'
+    ) {
       return {
         status: 'error',
         message: 'Python service is unavailable',

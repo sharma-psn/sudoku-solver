@@ -1,11 +1,17 @@
-import { Body, Controller, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Post,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
 import { SudokuService } from './sudoku.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 
 @Controller('sudoku')
 export class SudokuController {
-  constructor(private readonly sudokuService: SudokuService) { }
+  constructor(private readonly sudokuService: SudokuService) {}
 
   @Post('solve')
   solve(@Body() body: any) {

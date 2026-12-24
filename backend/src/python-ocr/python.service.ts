@@ -16,12 +16,17 @@ export class PythonService {
 
     try {
       const response = await firstValueFrom(
-        this.httpService.get(`${pythonUrl}/health`),
+        this.httpService.get<unknown>(`${pythonUrl}/health`),
       );
+
+      const data =
+        typeof response.data === 'object' && response.data !== null
+          ? (response.data as Record<string, unknown>)
+          : {};
 
       return {
         status: 'ok',
-        ...response.data,
+        ...data,
       };
     } catch (error) {
       return {
@@ -31,11 +36,7 @@ export class PythonService {
     }
   }
 
-  async extractGrid(
-    file: any,
-    rows: number,
-    cols: number,
-  ) {
+  async extractGrid(file: any, rows: number, cols: number) {
     const pythonUrl = this.configService.get<string>('PYTHON_SERVICE_URL');
 
     const formData = new FormData();
@@ -50,20 +51,13 @@ export class PythonService {
 
     try {
       const response = await firstValueFrom(
-        this.httpService.post(
-          `${pythonUrl}/sudoku/extract-grid`,
-          formData,
-          {
-            headers: formData.getHeaders(),
-          },
-        ),
+        this.httpService.post(`${pythonUrl}/sudoku/extract-grid`, formData, {
+          headers: formData.getHeaders(),
+        }),
       );
       return response.data;
-    } 
-    catch (error) {
-      throw new InternalServerErrorException(
-        error
-      );
+    } catch (error) {
+      throw new InternalServerErrorException(error);
     }
   }
 }

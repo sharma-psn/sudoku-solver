@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CryptoService } from '../../core/services/crypto.service';
@@ -33,9 +33,10 @@ interface SudokuConfig {
   standalone: true,
   imports: [CommonModule, SudokuGridComponent],
   templateUrl: './review.component.html',
-  styleUrls: ['./review.component.css']
+  styleUrls: ['./review.component.css'],
 })
 export class ReviewComponent implements OnInit, OnDestroy {
+  @ViewChild(SudokuGridComponent) sudokuGrid!: SudokuGridComponent;
 
   imageUrl: string | null = null;
   imageFile: File | null = null;
@@ -44,25 +45,25 @@ export class ReviewComponent implements OnInit, OnDestroy {
   config: SudokuConfig = {
     gridSize: 9,
     boxRows: 3,
-    boxCols: 3
+    boxCols: 3,
   };
   fragmentSubscription: any;
 
-
   navigateToUpload() {
-    this.router.navigate(['/upload'], { fragment: this.cryptoService.encrypt(this.fragments) });
+    this.router.navigate(['/upload'], {
+      fragment: this.cryptoService.encrypt(this.fragments),
+    });
   }
 
   constructor(
     private route: ActivatedRoute,
     private cryptoService: CryptoService,
     private router: Router,
-    private sudokuService: SudokuService
-  ) { }
+    private sudokuService: SudokuService,
+  ) {}
 
   ngOnInit(): void {
-    this.fragmentSubscription = this.route.fragment.subscribe(fragment => {
-
+    this.fragmentSubscription = this.route.fragment.subscribe((fragment) => {
       if (!fragment) {
         return;
       }
@@ -73,49 +74,52 @@ export class ReviewComponent implements OnInit, OnDestroy {
         inputMethod: string;
         selectedSize: string;
       };
-      
+
       this.fragments = data;
       if (this.fragments.image) {
         this.imageUrl = this.fragments.image.image;
 
         this.imageFile = this.cryptoService.base64ToFile(
           this.fragments.image.image,
-          this.fragments.image.imageName ?? 'sudoku-image.jpg'
+          this.fragments.image.imageName ?? 'sudoku-image.jpg',
         );
       }
 
       if (this.fragments.extractedGrid) {
         this.detectedBoard = this.sudokuService.cloneGrid(
-          this.fragments.extractedGrid
+          this.fragments.extractedGrid,
         );
       }
-      
+
       const gridSize = Number(data.selectedSize.split('×')[0]);
 
       this.config = this.sudokuService.gridConfig(gridSize);
-
     });
   }
 
   onBoardChanged(board: number[][]): void {
-    this.detectedBoard =
-      this.sudokuService.cloneGrid(board);
-
+    this.detectedBoard = this.sudokuService.cloneGrid(board);
   }
 
   continueToSolve(): void {
-
-    if (!this.detectedBoard.length) {
+    if (!this.fragments || !this.sudokuGrid) {
       return;
     }
 
-    this.router.navigate(['/solve'], { fragment: this.cryptoService.encrypt(this.fragments) });
+    const reviewedGrid = this.sudokuGrid.getGrid();
+
+    this.fragments = {
+      ...this.fragments,
+      extractedGrid: reviewedGrid,
+    };
+
+    this.router.navigate(['/solve'], {
+      fragment: this.cryptoService.encrypt(this.fragments),
+    });
   }
 
   private getFragments(): SudokuFragments | null {
-
-    const stored =
-      localStorage.getItem('fragments');
+    const stored = localStorage.getItem('fragments');
 
     if (!stored) {
       return null;
@@ -124,10 +128,7 @@ export class ReviewComponent implements OnInit, OnDestroy {
     try {
       return JSON.parse(stored) as SudokuFragments;
     } catch (error) {
-      console.error(
-        'Failed to parse fragments:',
-        error
-      );
+      console.error('Failed to parse fragments:', error);
 
       return null;
     }
