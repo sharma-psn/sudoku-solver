@@ -1,3 +1,5 @@
+from concurrent.futures import ThreadPoolExecutor
+
 import cv2
 import numpy as np
 import pytesseract
@@ -39,14 +41,14 @@ class OCRService:
 
         values = []
 
-        for index, cell in enumerate(cells):
-
-            digit = self._extract_digit(
-                cell,
-                index,
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            values = list(
+                executor.map(
+                    self._extract_digit,
+                    cells,
+                    range(len(cells)),
+                )
             )
-
-            values.append(digit)
 
         elapsed = time.perf_counter() - start
 
